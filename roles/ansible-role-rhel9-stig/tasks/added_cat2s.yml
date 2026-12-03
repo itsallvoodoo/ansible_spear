@@ -1,0 +1,333 @@
+---
+- name: Set GRUB2 Boot Loader Superuser Password - Check if system uses UEFI
+  ansible.builtin.stat:
+    path: /sys/firmware/efi
+  register: sys_firmware_efi
+  when:
+    - DISA_STIG_RHEL_09_212010 | bool
+    - grub2_password | default(true) | bool
+    - medium_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - no_reboot_needed | bool
+    - restrict_strategy | bool
+  tags:
+    - CCE-83465-5
+    - DISA-STIG-RHEL-09-212010
+    - NIST-800-53-AC-3
+    - NIST-800-53-CM-6(a)
+    - V-257787
+    - grub2_password
+    - low_complexity
+    - low_disruption
+    - medium_severity
+    - no_reboot_needed
+    - restrict_strategy
+
+- name: Set GRUB2 Boot Loader Superuser Password - Configure /boot/grub2/user.cfg
+  ansible.builtin.copy:
+    dest: /boot/grub2/user.cfg
+    owner: root
+    group: root
+    mode: '0600'
+    content: |
+      GRUB2_PASSWORD={{ var_grub2_superuser_password_hash }}
+  when:
+    - DISA_STIG_RHEL_09_212010 | bool
+    - grub2_password | default(true) | bool
+    - medium_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - no_reboot_needed | bool
+    - restrict_strategy | bool
+    - not (sys_firmware_efi.stat.exists | default(false))
+    - (var_grub2_superuser_password_hash | default('')) is match('^grub\.pbkdf2\.sha512\.')
+  tags:
+    - CCE-83465-5
+    - DISA-STIG-RHEL-09-212010
+    - NIST-800-53-AC-3
+    - NIST-800-53-CM-6(a)
+    - V-257787
+    - grub2_password
+    - low_complexity
+    - low_disruption
+    - medium_severity
+    - no_reboot_needed
+    - restrict_strategy
+
+- name: Enable Page Poisoning - Check active kernel boot args for page_poison=1
+  ansible.builtin.shell: grubby --info=ALL | grep '^args=' | grep -v '\bpage_poison=1\b'
+  register: grubby_page_poison_check
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when:
+    - DISA_STIG_RHEL_09_212040 | bool
+    - grub2_page_poison_argument | default(true) | bool
+    - medium_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - reboot_required | bool
+    - restrict_strategy | bool
+  tags:
+    - CCE-83466-3
+    - DISA-STIG-RHEL-09-212040
+    - NIST-800-53-CM-6(a)
+    - NIST-800-53-SC-3
+    - V-257793
+    - grub2_page_poison_argument
+    - low_complexity
+    - low_disruption
+    - medium_severity
+    - reboot_required
+    - restrict_strategy
+
+- name: Enable Page Poisoning - Update all kernels via grubby
+  ansible.builtin.command: grubby --update-kernel=ALL --args="page_poison=1"
+  when:
+    - DISA_STIG_RHEL_09_212040 | bool
+    - grub2_page_poison_argument | default(true) | bool
+    - medium_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - reboot_required | bool
+    - restrict_strategy | bool
+    - (grubby_page_poison_check.stdout | default('')) | length > 0
+  tags:
+    - CCE-83466-3
+    - DISA-STIG-RHEL-09-212040
+    - NIST-800-53-CM-6(a)
+    - NIST-800-53-SC-3
+    - V-257793
+    - grub2_page_poison_argument
+    - low_complexity
+    - low_disruption
+    - medium_severity
+    - reboot_required
+    - restrict_strategy
+
+- name: Enable Page Poisoning - Persist page_poison=1 in /etc/default/grub
+  ansible.builtin.lineinfile:
+    path: /etc/default/grub
+    regexp: '^(GRUB_CMDLINE_LINUX="(?!.*\bpage_poison=1\b)[^"]*)"$'
+    line: '\1 page_poison=1"'
+    backrefs: true
+  when:
+    - DISA_STIG_RHEL_09_212040 | bool
+    - grub2_page_poison_argument | default(true) | bool
+    - medium_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - reboot_required | bool
+    - restrict_strategy | bool
+  tags:
+    - CCE-83466-3
+    - DISA-STIG-RHEL-09-212040
+    - NIST-800-53-CM-6(a)
+    - NIST-800-53-SC-3
+    - V-257793
+    - grub2_page_poison_argument
+    - low_complexity
+    - low_disruption
+    - medium_severity
+    - reboot_required
+    - restrict_strategy
+
+- name: Enable Memory Initialization on Free - Check active kernel boot args for init_on_free=1
+  ansible.builtin.shell: grubby --info=ALL | grep '^args=' | grep -v '\binit_on_free=1\b'
+  register: grubby_init_on_free_check
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when:
+    - DISA_STIG_RHEL_09_212045 | bool
+    - grub2_init_on_free_argument | default(true) | bool
+    - medium_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - reboot_required | bool
+    - restrict_strategy | bool
+  tags:
+    - CCE-83467-1
+    - DISA-STIG-RHEL-09-212045
+    - NIST-800-53-CM-6(a)
+    - NIST-800-53-SC-3
+    - NIST-800-53-SI-16
+    - V-257794
+    - grub2_init_on_free_argument
+    - low_complexity
+    - low_disruption
+    - medium_severity
+    - reboot_required
+    - restrict_strategy
+
+- name: Enable Memory Initialization on Free - Update all kernels via grubby
+  ansible.builtin.command: grubby --update-kernel=ALL --args="init_on_free=1"
+  when:
+    - DISA_STIG_RHEL_09_212045 | bool
+    - grub2_init_on_free_argument | default(true) | bool
+    - medium_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - reboot_required | bool
+    - restrict_strategy | bool
+    - (grubby_init_on_free_check.stdout | default('')) | length > 0
+  tags:
+    - CCE-83467-1
+    - DISA-STIG-RHEL-09-212045
+    - NIST-800-53-CM-6(a)
+    - NIST-800-53-SC-3
+    - NIST-800-53-SI-16
+    - V-257794
+    - grub2_init_on_free_argument
+    - low_complexity
+    - low_disruption
+    - medium_severity
+    - reboot_required
+    - restrict_strategy
+
+- name: Enable Memory Initialization on Free - Persist init_on_free=1 in /etc/default/grub
+  ansible.builtin.lineinfile:
+    path: /etc/default/grub
+    regexp: '^(GRUB_CMDLINE_LINUX="(?!.*\binit_on_free=1\b)[^"]*)"$'
+    line: '\1 init_on_free=1"'
+    backrefs: true
+  when:
+    - DISA_STIG_RHEL_09_212045 | bool
+    - grub2_init_on_free_argument | default(true) | bool
+    - medium_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - reboot_required | bool
+    - restrict_strategy | bool
+  tags:
+    - CCE-83467-1
+    - DISA-STIG-RHEL-09-212045
+    - NIST-800-53-CM-6(a)
+    - NIST-800-53-SC-3
+    - NIST-800-53-SI-16
+    - V-257794
+    - grub2_init_on_free_argument
+    - low_complexity
+    - low_disruption
+    - medium_severity
+    - reboot_required
+    - restrict_strategy
+
+- name: Disable User Namespaces - Set user.max_user_namespaces=0
+  ansible.posix.sysctl:
+    name: user.max_user_namespaces
+    value: '0'
+    state: present
+    sysctl_file: /etc/sysctl.d/99-user_max_user_namespaces.conf
+    reload: true
+  when:
+    - DISA_STIG_RHEL_09_213105 | bool
+    - sysctl_user_max_user_namespaces | default(true) | bool
+    - medium_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - no_reboot_needed | bool
+    - restrict_strategy | bool
+  tags:
+    - CCE-83468-9
+    - DISA-STIG-RHEL-09-213105
+    - NIST-800-53-CM-6(a)
+    - NIST-800-53-CM-6(b)
+    - V-257816
+    - low_complexity
+    - low_disruption
+    - medium_severity
+    - no_reboot_needed
+    - restrict_strategy
+    - sysctl_user_max_user_namespaces
+
+- name: Ensure Multiple DNS Name Servers - Read current /etc/resolv.conf
+  ansible.builtin.slurp:
+    src: /etc/resolv.conf
+  register: resolv_conf_slurp
+  when:
+    - DISA_STIG_RHEL_09_252035 | bool
+    - multiple_dns_nameservers | default(true) | bool
+    - medium_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - no_reboot_needed | bool
+    - restrict_strategy | bool
+  tags:
+    - CCE-83469-7
+    - DISA-STIG-RHEL-09-252035
+    - NIST-800-53-CM-6(a)
+    - NIST-800-53-CM-6(b)
+    - V-257948
+    - low_complexity
+    - low_disruption
+    - medium_severity
+    - multiple_dns_nameservers
+    - no_reboot_needed
+    - restrict_strategy
+
+- name: Ensure Multiple DNS Name Servers - Configure /etc/resolv.conf when var_dns_nameservers is provided
+  ansible.builtin.blockinfile:
+    path: /etc/resolv.conf
+    marker: "# {mark} ANSIBLE MANAGED STIG DNS NAMESERVERS (RHEL-09-252035)"
+    block: |
+      {% for ns in var_dns_nameservers %}
+      nameserver {{ ns }}
+      {% endfor %}
+  when:
+    - DISA_STIG_RHEL_09_252035 | bool
+    - multiple_dns_nameservers | default(true) | bool
+    - medium_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - no_reboot_needed | bool
+    - restrict_strategy | bool
+    - (var_dns_nameservers | default([]) | length) >= 2
+  tags:
+    - CCE-83469-7
+    - DISA-STIG-RHEL-09-252035
+    - NIST-800-53-CM-6(a)
+    - NIST-800-53-CM-6(b)
+    - V-257948
+    - low_complexity
+    - low_disruption
+    - medium_severity
+    - multiple_dns_nameservers
+    - no_reboot_needed
+    - restrict_strategy
+
+- name: Ensure Multiple DNS Name Servers - Verify at least two nameservers exist when unmanaged
+  ansible.builtin.assert:
+    that:
+      - >-
+        ((resolv_conf_slurp.content | default('') | b64decode).splitlines()
+        | select('match', '^\s*nameserver\s+\S+')
+        | list | length) >= 2
+    fail_msg: >-
+      STIG RHEL-09-252035 (V-257948) Finding: Fewer than two uncommented nameserver lines found in /etc/resolv.conf.
+      Define var_dns_nameservers with at least two IPs, or mark N/A if using a single cloud-provided HA DNS endpoint.
+    success_msg: "At least two DNS nameservers are configured in /etc/resolv.conf."
+  when:
+    - DISA_STIG_RHEL_09_252035 | bool
+    - multiple_dns_nameservers | default(true) | bool
+    - medium_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - no_reboot_needed | bool
+    - restrict_strategy | bool
+    - (var_dns_nameservers | default([]) | length) < 2
+  tags:
+    - CCE-83469-7
+    - DISA-STIG-RHEL-09-252035
+    - NIST-800-53-CM-6(a)
+    - NIST-800-53-CM-6(b)
+    - V-257948
+    - low_complexity
+    - low_disruption
+    - medium_severity
+    - multiple_dns_nameservers
+    - no_reboot_needed
+    - restrict_strategy
+
+...

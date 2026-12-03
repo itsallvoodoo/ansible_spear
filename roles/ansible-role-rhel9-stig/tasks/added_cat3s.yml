@@ -1,0 +1,538 @@
+---
+- name: Enable Kernel Page-Table Isolation - Check active kernel boot args for pti=on
+  ansible.builtin.shell: grubby --info=ALL | grep '^args=' | grep -v '\bpti=on\b'
+  register: grubby_pti_check
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when:
+    - DISA_STIG_RHEL_09_212050 | bool
+    - grub2_pti_argument | default(true) | bool
+    - low_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - reboot_required | bool
+    - restrict_strategy | bool
+  tags:
+    - CCE-83455-6
+    - DISA-STIG-RHEL-09-212050
+    - NIST-800-53-CM-6(a)
+    - NIST-800-53-CM-7(a)
+    - NIST-800-53-SI-16
+    - V-257795
+    - grub2_pti_argument
+    - low_complexity
+    - low_disruption
+    - low_severity
+    - reboot_required
+    - restrict_strategy
+
+- name: Enable Kernel Page-Table Isolation - Update all kernels via grubby
+  ansible.builtin.command: grubby --update-kernel=ALL --args="pti=on"
+  when:
+    - DISA_STIG_RHEL_09_212050 | bool
+    - grub2_pti_argument | default(true) | bool
+    - low_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - reboot_required | bool
+    - restrict_strategy | bool
+    - (grubby_pti_check.stdout | default('')) | length > 0
+  tags:
+    - CCE-83455-6
+    - DISA-STIG-RHEL-09-212050
+    - NIST-800-53-CM-6(a)
+    - NIST-800-53-CM-7(a)
+    - NIST-800-53-SI-16
+    - V-257795
+    - grub2_pti_argument
+    - low_complexity
+    - low_disruption
+    - low_severity
+    - reboot_required
+    - restrict_strategy
+
+- name: Enable Kernel Page-Table Isolation - Persist pti=on in /etc/default/grub
+  ansible.builtin.lineinfile:
+    path: /etc/default/grub
+    regexp: '^(GRUB_CMDLINE_LINUX="(?!.*\bpti=on\b)[^"]*)"$'
+    line: '\1 pti=on"'
+    backrefs: true
+  when:
+    - DISA_STIG_RHEL_09_212050 | bool
+    - grub2_pti_argument | default(true) | bool
+    - low_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - reboot_required | bool
+    - restrict_strategy | bool
+  tags:
+    - CCE-83455-6
+    - DISA-STIG-RHEL-09-212050
+    - NIST-800-53-CM-6(a)
+    - NIST-800-53-CM-7(a)
+    - NIST-800-53-SI-16
+    - V-257795
+    - grub2_pti_argument
+    - low_complexity
+    - low_disruption
+    - low_severity
+    - reboot_required
+    - restrict_strategy
+
+- name: Enable Auditing of Processes Prior to Auditd - Check active kernel boot args for audit=1
+  ansible.builtin.shell: grubby --info=ALL | grep '^args=' | grep -v '\baudit=1\b'
+  register: grubby_audit_check
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when:
+    - DISA_STIG_RHEL_09_212055 | bool
+    - grub2_audit_argument | default(true) | bool
+    - low_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - reboot_required | bool
+    - restrict_strategy | bool
+  tags:
+    - CCE-83456-4
+    - DISA-STIG-RHEL-09-212055
+    - NIST-800-53-AU-14(1)
+    - NIST-800-53-AU-2(d)
+    - NIST-800-53-CM-6(a)
+    - NIST-800-53-CM-7(a)
+    - NIST-800-53-SI-16
+    - V-257796
+    - grub2_audit_argument
+    - low_complexity
+    - low_disruption
+    - low_severity
+    - reboot_required
+    - restrict_strategy
+
+- name: Enable Auditing of Processes Prior to Auditd - Update all kernels via grubby
+  ansible.builtin.command: grubby --update-kernel=ALL --args="audit=1"
+  when:
+    - DISA_STIG_RHEL_09_212055 | bool
+    - grub2_audit_argument | default(true) | bool
+    - low_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - reboot_required | bool
+    - restrict_strategy | bool
+    - (grubby_audit_check.stdout | default('')) | length > 0
+  tags:
+    - CCE-83456-4
+    - DISA-STIG-RHEL-09-212055
+    - NIST-800-53-AU-14(1)
+    - NIST-800-53-AU-2(d)
+    - NIST-800-53-CM-6(a)
+    - NIST-800-53-CM-7(a)
+    - NIST-800-53-SI-16
+    - V-257796
+    - grub2_audit_argument
+    - low_complexity
+    - low_disruption
+    - low_severity
+    - reboot_required
+    - restrict_strategy
+
+- name: Enable Auditing of Processes Prior to Auditd - Persist audit=1 in /etc/default/grub
+  ansible.builtin.lineinfile:
+    path: /etc/default/grub
+    regexp: '^(GRUB_CMDLINE_LINUX="(?!.*\baudit=1\b)[^"]*)"$'
+    line: '\1 audit=1"'
+    backrefs: true
+  when:
+    - DISA_STIG_RHEL_09_212055 | bool
+    - grub2_audit_argument | default(true) | bool
+    - low_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - reboot_required | bool
+    - restrict_strategy | bool
+  tags:
+    - CCE-83456-4
+    - DISA-STIG-RHEL-09-212055
+    - NIST-800-53-AU-14(1)
+    - NIST-800-53-AU-2(d)
+    - NIST-800-53-CM-6(a)
+    - NIST-800-53-CM-7(a)
+    - NIST-800-53-SI-16
+    - V-257796
+    - grub2_audit_argument
+    - low_complexity
+    - low_disruption
+    - low_severity
+    - reboot_required
+    - restrict_strategy
+
+- name: Ensure /var is Mounted on a Separate Partition or Logical Volume
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['mounts'] | selectattr('mount', 'equalto', '/var') | list | length > 0
+    fail_msg: >-
+      STIG RHEL-09-231020 (V-257845) Finding: /var is not mounted on a separate file system.
+      Attach a dedicated block device/logical volume and migrate /var, or document an operational exception.
+    success_msg: "/var is properly mounted on a separate file system."
+  when:
+    - DISA_STIG_RHEL_09_231020 | bool
+    - partition_for_var | default(true) | bool
+    - low_severity | bool
+    - high_complexity | bool
+    - high_disruption | bool
+    - reboot_required | bool
+    - restrict_strategy | bool
+  tags:
+    - CCE-83458-0
+    - DISA-STIG-RHEL-09-231020
+    - NIST-800-53-CM-6(a)
+    - NIST-800-53-CM-6(b)
+    - V-257845
+    - high_complexity
+    - high_disruption
+    - low_severity
+    - partition_for_var
+    - reboot_required
+    - restrict_strategy
+
+- name: Disable Kernel Module cramfs - Add install and blacklist entries
+  ansible.builtin.lineinfile:
+    path: /etc/modprobe.d/blacklist.conf
+    regexp: "{{ item.regexp }}"
+    line: "{{ item.line }}"
+    create: true
+    owner: root
+    group: root
+    mode: '0644'
+  loop:
+    - { regexp: '^\s*install\s+cramfs\b', line: 'install cramfs /bin/false' }
+    - { regexp: '^\s*blacklist\s+cramfs\b', line: 'blacklist cramfs' }
+  when:
+    - DISA_STIG_RHEL_09_231195 | bool
+    - kernel_module_cramfs_disabled | default(true) | bool
+    - low_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - reboot_required | bool
+    - restrict_strategy | bool
+  tags:
+    - CCE-83459-8
+    - DISA-STIG-RHEL-09-231195
+    - NIST-800-53-CM-6(a)
+    - NIST-800-53-CM-7(a)
+    - V-257880
+    - kernel_module_cramfs_disabled
+    - low_complexity
+    - low_disruption
+    - low_severity
+    - reboot_required
+    - restrict_strategy
+
+- name: Disable Chrony Daemon Server Mode - Configure port 0
+  ansible.builtin.lineinfile:
+    path: /etc/chrony.conf
+    regexp: '^\s*#?\s*port\b'
+    line: 'port 0'
+    create: true
+    owner: root
+    group: root
+    mode: '0644'
+  register: chrony_port_conf
+  when:
+    - DISA_STIG_RHEL_09_252025 | bool
+    - chronyd_client_only | default(true) | bool
+    - low_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - no_reboot_needed | bool
+    - restrict_strategy | bool
+  tags:
+    - CCE-83460-6
+    - DISA-STIG-RHEL-09-252025
+    - NIST-800-53-CM-6(a)
+    - NIST-800-53-CM-7(a)
+    - NIST-800-53-CM-7(b)
+    - V-257946
+    - chronyd_client_only
+    - low_complexity
+    - low_disruption
+    - low_severity
+    - no_reboot_needed
+    - restrict_strategy
+
+- name: Disable Chrony Network Management - Configure cmdport 0
+  ansible.builtin.lineinfile:
+    path: /etc/chrony.conf
+    regexp: '^\s*#?\s*cmdport\b'
+    line: 'cmdport 0'
+    create: true
+    owner: root
+    group: root
+    mode: '0644'
+  register: chrony_cmdport_conf
+  when:
+    - DISA_STIG_RHEL_09_252030 | bool
+    - chronyd_no_chronyc_network | default(true) | bool
+    - low_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - no_reboot_needed | bool
+    - restrict_strategy | bool
+  tags:
+    - CCE-83461-4
+    - DISA-STIG-RHEL-09-252030
+    - NIST-800-53-CM-6(a)
+    - NIST-800-53-CM-7(a)
+    - NIST-800-53-CM-7(b)
+    - V-257947
+    - chronyd_no_chronyc_network
+    - low_complexity
+    - low_disruption
+    - low_severity
+    - no_reboot_needed
+    - restrict_strategy
+
+- name: Restart chronyd service after configuration changes
+  ansible.builtin.systemd:
+    name: chronyd.service
+    state: restarted
+  when:
+    - (chrony_port_conf is changed) or (chrony_cmdport_conf is changed)
+  tags:
+    - CCE-83460-6
+    - CCE-83461-4
+    - DISA-STIG-RHEL-09-252025
+    - DISA-STIG-RHEL-09-252030
+    - NIST-800-53-CM-6(a)
+    - NIST-800-53-CM-7(a)
+    - NIST-800-53-CM-7(b)
+    - V-257946
+    - V-257947
+    - chronyd_client_only
+    - chronyd_no_chronyc_network
+    - low_complexity
+    - low_disruption
+    - low_severity
+    - no_reboot_needed
+    - restrict_strategy
+
+- name: Enable USBGuard Linux Audit Logging - Ensure usbguard package is installed
+  ansible.builtin.dnf:
+    name: usbguard
+    state: present
+  when:
+    - DISA_STIG_RHEL_09_291025 | bool
+    - configure_usbguard_auditbackend | default(true) | bool
+    - low_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - no_reboot_needed | bool
+    - restrict_strategy | bool
+  tags:
+    - CCE-83462-2
+    - DISA-STIG-RHEL-09-291025
+    - NIST-800-53-AU-12(a)
+    - NIST-800-53-CM-6(a)
+    - V-258037
+    - configure_usbguard_auditbackend
+    - low_complexity
+    - low_disruption
+    - low_severity
+    - no_reboot_needed
+    - restrict_strategy
+
+- name: Enable USBGuard Linux Audit Logging - Set AuditBackend=LinuxAudit
+  ansible.builtin.lineinfile:
+    path: /etc/usbguard/usbguard-daemon.conf
+    regexp: '^\s*#?\s*AuditBackend\s*='
+    line: 'AuditBackend=LinuxAudit'
+    create: true
+    owner: root
+    group: root
+    mode: '0600'
+  register: usbguard_audit_conf
+  when:
+    - DISA_STIG_RHEL_09_291025 | bool
+    - configure_usbguard_auditbackend | default(true) | bool
+    - low_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - no_reboot_needed | bool
+    - restrict_strategy | bool
+  tags:
+    - CCE-83462-2
+    - DISA-STIG-RHEL-09-291025
+    - NIST-800-53-AU-12(a)
+    - NIST-800-53-CM-6(a)
+    - V-258037
+    - configure_usbguard_auditbackend
+    - low_complexity
+    - low_disruption
+    - low_severity
+    - no_reboot_needed
+    - restrict_strategy
+
+- name: Enable USBGuard Linux Audit Logging - Ensure usbguard service is enabled and running
+  ansible.builtin.systemd:
+    name: usbguard.service
+    enabled: true
+    state: "{{ 'restarted' if (usbguard_audit_conf is changed) else 'started' }}"
+  when:
+    - DISA_STIG_RHEL_09_291025 | bool
+    - configure_usbguard_auditbackend | default(true) | bool
+    - low_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - no_reboot_needed | bool
+    - restrict_strategy | bool
+  tags:
+    - CCE-83462-2
+    - DISA-STIG-RHEL-09-291025
+    - NIST-800-53-AU-12(a)
+    - NIST-800-53-CM-6(a)
+    - V-258037
+    - configure_usbguard_auditbackend
+    - low_complexity
+    - low_disruption
+    - low_severity
+    - no_reboot_needed
+    - restrict_strategy
+
+- name: Limit Concurrent User Sessions - Remove conflicting maxlogins in limits.conf
+  ansible.builtin.lineinfile:
+    path: /etc/security/limits.conf
+    regexp: '^\s*\*\s+hard\s+maxlogins\b'
+    state: absent
+  when:
+    - DISA_STIG_RHEL_09_412040 | bool
+    - accounts_max_concurrent_login_sessions | default(true) | bool
+    - low_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - no_reboot_needed | bool
+    - restrict_strategy | bool
+  tags:
+    - CCE-83463-0
+    - DISA-STIG-RHEL-09-412040
+    - NIST-800-53-AC-10
+    - NIST-800-53-CM-6(a)
+    - V-258069
+    - accounts_max_concurrent_login_sessions
+    - low_complexity
+    - low_disruption
+    - low_severity
+    - no_reboot_needed
+    - restrict_strategy
+
+- name: Limit Concurrent User Sessions - Configure * hard maxlogins 10 in limits.d
+  ansible.builtin.lineinfile:
+    path: /etc/security/limits.d/10-stig-maxlogins.conf
+    regexp: '^\s*\*\s+hard\s+maxlogins\b'
+    line: '* hard maxlogins {{ var_accounts_max_concurrent_login_sessions | default(10) }}'
+    create: true
+    owner: root
+    group: root
+    mode: '0644'
+  when:
+    - DISA_STIG_RHEL_09_412040 | bool
+    - accounts_max_concurrent_login_sessions | default(true) | bool
+    - low_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - no_reboot_needed | bool
+    - restrict_strategy | bool
+  tags:
+    - CCE-83463-0
+    - DISA-STIG-RHEL-09-412040
+    - NIST-800-53-AC-10
+    - NIST-800-53-CM-6(a)
+    - V-258069
+    - accounts_max_concurrent_login_sessions
+    - low_complexity
+    - low_disruption
+    - low_severity
+    - no_reboot_needed
+    - restrict_strategy
+
+- name: Set Audit Backlog Limit - Check active kernel boot args for audit_backlog_limit=8192
+  ansible.builtin.shell: grubby --info=ALL | grep '^args=' | grep -v '\baudit_backlog_limit=8192\b'
+  register: grubby_audit_backlog_check
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when:
+    - DISA_STIG_RHEL_09_653120 | bool
+    - grub2_audit_backlog_limit_argument | default(true) | bool
+    - low_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - reboot_required | bool
+    - restrict_strategy | bool
+  tags:
+    - CCE-83464-8
+    - DISA-STIG-RHEL-09-653120
+    - NIST-800-53-AU-14(1)
+    - NIST-800-53-AU-4
+    - NIST-800-53-CM-6(a)
+    - V-258173
+    - grub2_audit_backlog_limit_argument
+    - low_complexity
+    - low_disruption
+    - low_severity
+    - reboot_required
+    - restrict_strategy
+
+- name: Set Audit Backlog Limit - Update all kernels via grubby
+  ansible.builtin.command: grubby --update-kernel=ALL --args="audit_backlog_limit={{ var_audit_backlog_limit | default(8192) }}"
+  when:
+    - DISA_STIG_RHEL_09_653120 | bool
+    - grub2_audit_backlog_limit_argument | default(true) | bool
+    - low_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - reboot_required | bool
+    - restrict_strategy | bool
+    - (grubby_audit_backlog_check.stdout | default('')) | length > 0
+  tags:
+    - CCE-83464-8
+    - DISA-STIG-RHEL-09-653120
+    - NIST-800-53-AU-14(1)
+    - NIST-800-53-AU-4
+    - NIST-800-53-CM-6(a)
+    - V-258173
+    - grub2_audit_backlog_limit_argument
+    - low_complexity
+    - low_disruption
+    - low_severity
+    - reboot_required
+    - restrict_strategy
+
+- name: Set Audit Backlog Limit - Persist audit_backlog_limit in /etc/default/grub
+  ansible.builtin.lineinfile:
+    path: /etc/default/grub
+    regexp: '^(GRUB_CMDLINE_LINUX="(?!.*\baudit_backlog_limit={{ var_audit_backlog_limit | default(8192) }}\b)[^"]*)"$'
+    line: '\1 audit_backlog_limit={{ var_audit_backlog_limit | default(8192) }}"'
+    backrefs: true
+  when:
+    - DISA_STIG_RHEL_09_653120 | bool
+    - grub2_audit_backlog_limit_argument | default(true) | bool
+    - low_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - reboot_required | bool
+    - restrict_strategy | bool
+  tags:
+    - CCE-83464-8
+    - DISA-STIG-RHEL-09-653120
+    - NIST-800-53-AU-14(1)
+    - NIST-800-53-AU-4
+    - NIST-800-53-CM-6(a)
+    - V-258173
+    - grub2_audit_backlog_limit_argument
+    - low_complexity
+    - low_disruption
+    - low_severity
+    - reboot_required
+    - restrict_strategy
+...

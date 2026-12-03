@@ -1,0 +1,625 @@
+---
+- name: Ensure Ansible service account password is not expired before reboot
+  ansible.builtin.command:
+    cmd: "chage -d {{ ansible_date_time.date }} -M 99999 {{ ansible_user | default(ansible_user_id) }}"
+  changed_when: false
+  when:
+    - DISA_STIG_RHEL_09_671010 | bool
+    - enable_fips_mode | default(true) | bool
+  tags:
+    - always
+
+- name: Disable systemd Ctrl-Alt-Delete burst action - Ensure system.conf.d directory exists
+  ansible.builtin.file:
+    path: /etc/systemd/system.conf.d
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+  when:
+    - DISA_STIG_RHEL_09_211045 | bool
+    - disable_ctrlaltdel_burstaction | default(true) | bool
+    - high_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - no_reboot_needed | bool
+    - restrict_strategy | bool
+  tags:
+    - DISA-STIG-RHEL-09-211045
+    - NIST-800-53-AC-6(1)
+    - NIST-800-53-CM-6(a)
+    - V-257784
+    - disable_ctrlaltdel_burstaction
+    - high_severity
+    - low_complexity
+    - low_disruption
+    - no_reboot_needed
+    - restrict_strategy
+
+- name: Disable systemd Ctrl-Alt-Delete burst action - Configure CtrlAltDelBurstAction=none
+  ansible.builtin.copy:
+    dest: /etc/systemd/system.conf.d/55-CtrlAltDel-BurstAction.conf
+    owner: root
+    group: root
+    mode: '0644'
+    content: |
+      [Manager]
+      CtrlAltDelBurstAction=none
+  register: ctrlaltdel_burst_conf
+  when:
+    - DISA_STIG_RHEL_09_211045 | bool
+    - disable_ctrlaltdel_burstaction | default(true) | bool
+    - high_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - no_reboot_needed | bool
+    - restrict_strategy | bool
+  tags:
+    - DISA-STIG-RHEL-09-211045
+    - NIST-800-53-AC-6(1)
+    - NIST-800-53-CM-6(a)
+    - V-257784
+    - disable_ctrlaltdel_burstaction
+    - high_severity
+    - low_complexity
+    - low_disruption
+    - no_reboot_needed
+    - restrict_strategy
+
+- name: Disable systemd Ctrl-Alt-Delete burst action - Reload systemd daemon
+  ansible.builtin.systemd:
+    daemon_reload: true
+  when:
+    - DISA_STIG_RHEL_09_211045 | bool
+    - disable_ctrlaltdel_burstaction | default(true) | bool
+    - high_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - no_reboot_needed | bool
+    - restrict_strategy | bool
+    - ctrlaltdel_burst_conf.changed
+  tags:
+    - DISA-STIG-RHEL-09-211045
+    - NIST-800-53-AC-6(1)
+    - NIST-800-53-CM-6(a)
+    - V-257784
+    - disable_ctrlaltdel_burstaction
+    - high_severity
+    - low_complexity
+    - low_disruption
+    - no_reboot_needed
+    - restrict_strategy
+
+- name: Disable Ctrl-Alt-Delete Reboot Activation - Check existing unit symlink
+  ansible.builtin.stat:
+    path: /etc/systemd/system/ctrl-alt-del.target
+  register: ctrlaltdel_unit_stat
+  when:
+    - DISA_STIG_RHEL_09_211050 | bool
+    - disable_ctrlaltdel_reboot | default(true) | bool
+    - high_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - no_reboot_needed | bool
+    - restrict_strategy | bool
+  tags:
+    - CCE-83457-2
+    - DISA-STIG-RHEL-09-211050
+    - NIST-800-53-AC-6(1)
+    - NIST-800-53-AC-6(10)
+    - NIST-800-53-CM-6(a)
+    - V-257785
+    - disable_ctrlaltdel_reboot
+    - high_severity
+    - low_complexity
+    - low_disruption
+    - no_reboot_needed
+    - restrict_strategy
+
+- name: Disable Ctrl-Alt-Delete Reboot Activation - Remove non-masked override symlink
+  ansible.builtin.file:
+    path: /etc/systemd/system/ctrl-alt-del.target
+    state: absent
+  when:
+    - DISA_STIG_RHEL_09_211050 | bool
+    - disable_ctrlaltdel_reboot | default(true) | bool
+    - high_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - no_reboot_needed | bool
+    - restrict_strategy | bool
+    - ctrlaltdel_unit_stat.stat.exists | default(false)
+    - (ctrlaltdel_unit_stat.stat.lnk_target | default('')) != '/dev/null'
+  tags:
+    - CCE-83457-2
+    - DISA-STIG-RHEL-09-211050
+    - NIST-800-53-AC-6(1)
+    - NIST-800-53-AC-6(10)
+    - NIST-800-53-CM-6(a)
+    - V-257785
+    - disable_ctrlaltdel_reboot
+    - high_severity
+    - low_complexity
+    - low_disruption
+    - no_reboot_needed
+    - restrict_strategy
+
+- name: Disable Ctrl-Alt-Delete Reboot Activation
+  ansible.builtin.systemd:
+    name: ctrl-alt-del.target
+    enabled: false
+    masked: true
+    state: stopped
+    daemon_reload: true
+  when:
+    - DISA_STIG_RHEL_09_211050 | bool
+    - disable_ctrlaltdel_reboot | default(true) | bool
+    - high_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - no_reboot_needed | bool
+    - restrict_strategy | bool
+  tags:
+    - CCE-83457-2
+    - DISA-STIG-RHEL-09-211050
+    - NIST-800-53-AC-6(1)
+    - NIST-800-53-AC-6(10)
+    - NIST-800-53-CM-6(a)
+    - V-257785
+    - disable_ctrlaltdel_reboot
+    - high_severity
+    - low_complexity
+    - low_disruption
+    - no_reboot_needed
+    - restrict_strategy
+
+- name: Disable SSHD PermitEmptyPasswords - Find existing sshd_config.d files
+  ansible.builtin.find:
+    paths: /etc/ssh/sshd_config.d
+    patterns: '*.conf'
+  register: sshd_config_d_files
+  when:
+    - DISA_STIG_RHEL_09_255040 | bool
+    - sshd_disable_empty_passwords | default(true) | bool
+    - high_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - no_reboot_needed | bool
+    - restrict_strategy | bool
+  tags:
+    - CCE-84188-2
+    - DISA-STIG-RHEL-09-255040
+    - NIST-800-53-CM-6(a)
+    - NIST-800-53-IA-2(2)
+    - NIST-800-53-IA-5(1)(c)
+    - V-257984
+    - high_severity
+    - low_complexity
+    - low_disruption
+    - no_reboot_needed
+    - restrict_strategy
+    - sshd_disable_empty_passwords
+
+- name: Disable SSHD PermitEmptyPasswords - Remove conflicting directives in sshd_config and drop-ins
+  ansible.builtin.lineinfile:
+    path: "{{ item }}"
+    regexp: '^\s*PermitEmptyPasswords\b'
+    state: absent
+  loop: "{{ ['/etc/ssh/sshd_config'] + (sshd_config_d_files.files | default([]) | map(attribute='path') | reject('equalto', '/etc/ssh/sshd_config.d/00-stig-ssh.conf') | list) }}"
+  register: sshd_empty_pw_cleanup
+  when:
+    - DISA_STIG_RHEL_09_255040 | bool
+    - sshd_disable_empty_passwords | default(true) | bool
+    - high_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - no_reboot_needed | bool
+    - restrict_strategy | bool
+  tags:
+    - CCE-84188-2
+    - DISA-STIG-RHEL-09-255040
+    - NIST-800-53-CM-6(a)
+    - NIST-800-53-IA-2(2)
+    - NIST-800-53-IA-5(1)(c)
+    - V-257984
+    - high_severity
+    - low_complexity
+    - low_disruption
+    - no_reboot_needed
+    - restrict_strategy
+    - sshd_disable_empty_passwords
+
+- name: Disable SSHD PermitEmptyPasswords - Enforce PermitEmptyPasswords no
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/sshd_config.d/00-stig-ssh.conf
+    regexp: '^\s*#?\s*PermitEmptyPasswords\b'
+    line: 'PermitEmptyPasswords no'
+    create: true
+    owner: root
+    group: root
+    mode: '0600'
+    validate: '/usr/sbin/sshd -t -f %s'
+  register: sshd_empty_pw_conf
+  when:
+    - DISA_STIG_RHEL_09_255040 | bool
+    - sshd_disable_empty_passwords | default(true) | bool
+    - high_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - no_reboot_needed | bool
+    - restrict_strategy | bool
+  tags:
+    - CCE-84188-2
+    - DISA-STIG-RHEL-09-255040
+    - NIST-800-53-CM-6(a)
+    - NIST-800-53-IA-2(2)
+    - NIST-800-53-IA-5(1)(c)
+    - V-257984
+    - high_severity
+    - low_complexity
+    - low_disruption
+    - no_reboot_needed
+    - restrict_strategy
+    - sshd_disable_empty_passwords
+
+- name: Disable SSHD PermitEmptyPasswords - Restart sshd service
+  ansible.builtin.systemd:
+    name: sshd.service
+    state: restarted
+  when:
+    - DISA_STIG_RHEL_09_255040 | bool
+    - sshd_disable_empty_passwords | default(true) | bool
+    - high_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - no_reboot_needed | bool
+    - restrict_strategy | bool
+    - (sshd_empty_pw_cleanup is changed) or (sshd_empty_pw_conf is changed)
+  tags:
+    - CCE-84188-2
+    - DISA-STIG-RHEL-09-255040
+    - NIST-800-53-CM-6(a)
+    - NIST-800-53-IA-2(2)
+    - NIST-800-53-IA-5(1)(c)
+    - V-257984
+    - high_severity
+    - low_complexity
+    - low_disruption
+    - no_reboot_needed
+    - restrict_strategy
+    - sshd_disable_empty_passwords
+
+- name: Disallow Blank or Null Passwords - Check authselect status
+  ansible.builtin.command: /usr/bin/authselect current
+  register: authselect_current_status
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when:
+    - DISA_STIG_RHEL_09_611025 | bool
+    - no_empty_passwords | default(true) | bool
+    - high_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - no_reboot_needed | bool
+    - restrict_strategy | bool
+  tags:
+    - CCE-83569-4
+    - DISA-STIG-RHEL-09-611025
+    - NIST-800-53-CM-6(a)
+    - NIST-800-53-CM-6(b)
+    - NIST-800-53-IA-5(1)(c)
+    - V-258094
+    - high_severity
+    - low_complexity
+    - low_disruption
+    - no_empty_passwords
+    - no_reboot_needed
+    - restrict_strategy
+
+- name: Disallow Blank or Null Passwords - Enable without-nullok authselect feature
+  ansible.builtin.command: /usr/bin/authselect enable-feature without-nullok
+  when:
+    - DISA_STIG_RHEL_09_611025 | bool
+    - no_empty_passwords | default(true) | bool
+    - high_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - no_reboot_needed | bool
+    - restrict_strategy | bool
+    - authselect_current_status.rc == 0
+    - "'without-nullok' not in (authselect_current_status.stdout | default(''))"
+  tags:
+    - CCE-83569-4
+    - DISA-STIG-RHEL-09-611025
+    - NIST-800-53-CM-6(a)
+    - NIST-800-53-CM-6(b)
+    - NIST-800-53-IA-5(1)(c)
+    - V-258094
+    - high_severity
+    - low_complexity
+    - low_disruption
+    - no_empty_passwords
+    - no_reboot_needed
+    - restrict_strategy
+
+- name: Disallow Blank or Null Passwords - Remove nullok from PAM files if not using authselect
+  ansible.builtin.replace:
+    path: "{{ item }}"
+    regexp: '\bnullok\b'
+    replace: ''
+  loop:
+    - /etc/pam.d/system-auth
+    - /etc/pam.d/password-auth
+  when:
+    - DISA_STIG_RHEL_09_611025 | bool
+    - no_empty_passwords | default(true) | bool
+    - high_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - no_reboot_needed | bool
+    - restrict_strategy | bool
+    - authselect_current_status.rc != 0
+  tags:
+    - CCE-83569-4
+    - DISA-STIG-RHEL-09-611025
+    - NIST-800-53-CM-6(a)
+    - NIST-800-53-CM-6(b)
+    - NIST-800-53-IA-5(1)(c)
+    - V-258094
+    - high_severity
+    - low_complexity
+    - low_disruption
+    - no_empty_passwords
+    - no_reboot_needed
+    - restrict_strategy
+
+- name: Enable FIPS Mode - Check kernel fips_enabled flag
+  ansible.builtin.slurp:
+    src: /proc/sys/crypto/fips_enabled
+  register: kernel_fips_enabled
+  failed_when: false
+  when:
+    - DISA_STIG_RHEL_09_671010 | bool
+    - enable_fips_mode | default(true) | bool
+    - high_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - restrict_strategy | bool
+  tags:
+    - CCE-83451-5
+    - DISA-STIG-RHEL-09-671010
+    - NIST-800-53-AC-17(2)
+    - NIST-800-53-CM-6(a)
+    - NIST-800-53-IA-7
+    - NIST-800-53-MA-4(c)
+    - NIST-800-53-SC-12
+    - NIST-800-53-SC-13
+    - NIST-800-53-SC-8
+    - V-258230
+    - enable_fips_mode
+    - high_severity
+    - low_complexity
+    - low_disruption
+    - reboot_required
+    - restrict_strategy
+
+- name: Enable FIPS Mode - Check fips-mode-setup status
+  ansible.builtin.command: /usr/bin/fips-mode-setup --check
+  register: fips_setup_check
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when:
+    - DISA_STIG_RHEL_09_671010 | bool
+    - enable_fips_mode | default(true) | bool
+    - high_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - restrict_strategy | bool
+  tags:
+    - CCE-83451-5
+    - DISA-STIG-RHEL-09-671010
+    - NIST-800-53-AC-17(2)
+    - NIST-800-53-CM-6(a)
+    - NIST-800-53-IA-7
+    - NIST-800-53-MA-4(c)
+    - NIST-800-53-SC-12
+    - NIST-800-53-SC-13
+    - NIST-800-53-SC-8
+    - V-258230
+    - enable_fips_mode
+    - high_severity
+    - low_complexity
+    - low_disruption
+    - reboot_required
+    - restrict_strategy
+
+- name: Enable FIPS Mode - Configure bootloader and initramfs for FIPS
+  ansible.builtin.command: /usr/bin/fips-mode-setup --enable
+  register: fips_setup_enable
+  when:
+    - DISA_STIG_RHEL_09_671010 | bool
+    - enable_fips_mode | default(true) | bool
+    - high_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - restrict_strategy | bool
+    - fips_setup_check is not skipped
+    - "'FIPS mode is enabled.' not in (fips_setup_check.stdout | default(''))"
+  tags:
+    - CCE-83451-5
+    - DISA-STIG-RHEL-09-671010
+    - NIST-800-53-AC-17(2)
+    - NIST-800-53-CM-6(a)
+    - NIST-800-53-IA-7
+    - NIST-800-53-MA-4(c)
+    - NIST-800-53-SC-12
+    - NIST-800-53-SC-13
+    - NIST-800-53-SC-8
+    - V-258230
+    - enable_fips_mode
+    - high_severity
+    - low_complexity
+    - low_disruption
+    - reboot_required
+    - restrict_strategy
+
+- name: Enable FIPS Mode - Reboot system to activate FIPS kernel mode
+  ansible.builtin.reboot:
+    msg: "Rebooting to activate FIPS mode (RHEL-09-671010)"
+    reboot_timeout: 600
+  when:
+    - DISA_STIG_RHEL_09_671010 | bool
+    - enable_fips_mode | default(true) | bool
+    - high_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - restrict_strategy | bool
+    - fips_reboot_allowed | default(true) | bool
+    - (fips_setup_enable is changed) or ((kernel_fips_enabled.content | default('') | b64decode | trim) != '1')
+  tags:
+    - CCE-83451-5
+    - DISA-STIG-RHEL-09-671010
+    - NIST-800-53-AC-17(2)
+    - NIST-800-53-CM-6(a)
+    - NIST-800-53-IA-7
+    - NIST-800-53-MA-4(c)
+    - NIST-800-53-SC-12
+    - NIST-800-53-SC-13
+    - NIST-800-53-SC-8
+    - V-258230
+    - enable_fips_mode
+    - high_severity
+    - low_complexity
+    - low_disruption
+    - reboot_required
+    - restrict_strategy
+
+- name: Prevent Cryptographic Policy Overrides - Check current policy alignment
+  ansible.builtin.command: /usr/bin/update-crypto-policies --check
+  register: crypto_policy_check
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when:
+    - DISA_STIG_RHEL_09_672020 | bool
+    - crypto_policy_not_overridden | default(true) | bool
+    - high_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - no_reboot_needed | bool
+    - restrict_strategy | bool
+  tags:
+    - CCE-83452-3
+    - DISA-STIG-RHEL-09-672020
+    - NIST-800-53-CM-6(a)
+    - NIST-800-53-MA-4(6)
+    - NIST-800-53-SC-12(2)
+    - NIST-800-53-SC-12(3)
+    - NIST-800-53-SC-13
+    - V-258236
+    - crypto_policy_not_overridden
+    - high_severity
+    - low_complexity
+    - low_disruption
+    - no_reboot_needed
+    - restrict_strategy
+
+- name: Prevent Cryptographic Policy Overrides - Inspect back-end symlinks
+  ansible.builtin.find:
+    paths: /etc/crypto-policies/back-ends
+    file_type: any
+  register: crypto_backends_find
+  when:
+    - DISA_STIG_RHEL_09_672020 | bool
+    - crypto_policy_not_overridden | default(true) | bool
+    - high_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - no_reboot_needed | bool
+    - restrict_strategy | bool
+    - "':' not in (var_system_crypto_policy | default('FIPS:STIG'))"
+  tags:
+    - CCE-83452-3
+    - DISA-STIG-RHEL-09-672020
+    - NIST-800-53-CM-6(a)
+    - NIST-800-53-MA-4(6)
+    - NIST-800-53-SC-12(2)
+    - NIST-800-53-SC-12(3)
+    - NIST-800-53-SC-13
+    - V-258236
+    - crypto_policy_not_overridden
+    - high_severity
+    - low_complexity
+    - low_disruption
+    - no_reboot_needed
+    - restrict_strategy
+
+- name: Prevent Cryptographic Policy Overrides - Reinstall crypto-policies if overridden
+  ansible.builtin.dnf:
+    name: crypto-policies
+    state: latest
+  register: crypto_policies_reinstall
+  when:
+    - DISA_STIG_RHEL_09_672020 | bool
+    - crypto_policy_not_overridden | default(true) | bool
+    - high_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - no_reboot_needed | bool
+    - restrict_strategy | bool
+    - >
+      (crypto_policy_check.rc | default(1) != 0) or
+      ('The configured policy matches the generated policy' not in (crypto_policy_check.stdout | default(''))) or
+      (
+        (':' not in (var_system_crypto_policy | default('FIPS:STIG'))) and
+        ((crypto_backends_find.files | default([]) | rejectattr('path', 'equalto', '/etc/crypto-policies/back-ends/nss.config') | rejectattr('islnk', 'equalto', true) | list | length) > 0)
+      )
+  tags:
+    - CCE-83452-3
+    - DISA-STIG-RHEL-09-672020
+    - NIST-800-53-CM-6(a)
+    - NIST-800-53-MA-4(6)
+    - NIST-800-53-SC-12(2)
+    - NIST-800-53-SC-12(3)
+    - NIST-800-53-SC-13
+    - V-258236
+    - crypto_policy_not_overridden
+    - high_severity
+    - low_complexity
+    - low_disruption
+    - no_reboot_needed
+    - restrict_strategy
+
+- name: Prevent Cryptographic Policy Overrides - Apply system cryptographic policy
+  ansible.builtin.command: "/usr/bin/update-crypto-policies --set {{ var_system_crypto_policy | default('FIPS:STIG') }}"
+  when:
+    - DISA_STIG_RHEL_09_672020 | bool
+    - crypto_policy_not_overridden | default(true) | bool
+    - high_severity | bool
+    - low_complexity | bool
+    - low_disruption | bool
+    - no_reboot_needed | bool
+    - restrict_strategy | bool
+    - >
+      (crypto_policies_reinstall is changed) or
+      (crypto_policy_check.rc | default(1) != 0) or
+      ('The configured policy matches the generated policy' not in (crypto_policy_check.stdout | default('')))
+  tags:
+    - CCE-83452-3
+    - DISA-STIG-RHEL-09-672020
+    - NIST-800-53-CM-6(a)
+    - NIST-800-53-MA-4(6)
+    - NIST-800-53-SC-12(2)
+    - NIST-800-53-SC-12(3)
+    - NIST-800-53-SC-13
+    - V-258236
+    - crypto_policy_not_overridden
+    - high_severity
+    - low_complexity
+    - low_disruption
+    - no_reboot_needed
+    - restrict_strategy
+
+...
